@@ -1,0 +1,106 @@
+<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0f1923"><title>মেস ম্যানেজার</title>
+<style>
+:root{--bg:#0f1923;--s:#1a2736;--s2:#243447;--ac:#00d4aa;--y:#ffd166;--tx:#e8f0fe;--t2:#8ab;--bd:#2e4159;--r:#ff4d6d}
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+body{font-family:system-ui,'Noto Sans Bengali',sans-serif;background:var(--bg);color:var(--tx);padding-bottom:70px}
+header{background:var(--s);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--bd)}
+header button{background:none;border:0;color:var(--ac);font-size:22px;padding:0 8px}
+main,.box{padding:14px;max-width:560px;margin:auto}.box{padding-top:40px}
+h2{color:var(--ac);margin-bottom:10px}h3{margin:6px 0}
+.card,.it{background:var(--s);border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:10px}
+.it{display:flex;justify-content:space-between;gap:8px;align-items:center}.r{display:flex;gap:6px;align-items:center}
+input,select{width:100%;background:var(--s2);border:1px solid var(--bd);color:var(--tx);padding:10px;border-radius:8px;margin:4px 0 10px;font-size:15px}
+label{font-size:13px;color:var(--t2)}
+button{font-family:inherit;cursor:pointer;border:0;border-radius:8px;padding:9px 14px;font-weight:600;background:var(--ac);color:#000}
+button.o{background:var(--s2);color:var(--tx)}button.d{background:var(--r);color:#fff}button.g{background:#06d6a0}button:disabled{opacity:.4}
+.w{width:100%}.mt{color:var(--t2);text-align:center;padding:16px}small{color:var(--t2)}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.g3>div{background:var(--s);border:1px solid var(--bd);border-radius:10px;padding:10px;text-align:center}.g3 b{display:block;color:var(--ac)}
+.mg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.mg>div{background:var(--s2);border-radius:10px;padding:8px;text-align:center}.mg b{font-size:22px;color:var(--ac);display:block}.mg button{padding:4px 12px;margin:2px}
+.ch{font-size:11px;padding:2px 8px;border-radius:10px;background:var(--s2)}.ch.pending{color:var(--y)}.ch.approved{color:#06d6a0}.ch.rejected{color:var(--r)}
+.pl{color:#06d6a0}.mi{color:var(--r)}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px 4px;border-bottom:1px solid var(--bd);text-align:left}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--s);border-top:1px solid var(--bd)}nav button{flex:1;border-radius:0;background:none;color:var(--t2);padding:14px 0}nav button.on{color:var(--ac)}
+.ov{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:20;padding:16px}.ov.on{display:flex}.mod{background:var(--s);border-radius:12px;padding:18px;width:100%;max-width:380px}.mod>div{margin:8px 0}.btns{display:flex;gap:8px}.btns button{flex:1}.chk{display:flex;gap:8px;align-items:center;color:var(--tx)!important}.chk input{width:auto;margin:0}
+#ts{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--ac);color:#000;padding:10px 18px;border-radius:20px;font-weight:600;z-index:30;display:none}
+</style></head><body>
+<div id="auth" class="box"><h2>🍽️ মেস ম্যানেজার</h2>
+<div class="r" style="margin-bottom:12px"><button class="o w" data-a="at:l">লগইন</button><button class="o w" data-a="at:r">নতুন মেস খুলুন</button></div>
+<div id="lf"><label>ইমেইল</label><input id="le" type="email"><label>পাসওয়ার্ড</label><input id="lp" type="password"><button class="w" data-a="login">লগইন</button><p class="mt"><a href="#" data-a="fg" style="color:var(--ac)">পাসওয়ার্ড ভুলে গেছেন?</a></p></div>
+<div id="rf" hidden><small>আপনি এই মেসের অ্যাডমিন হবেন। সদস্যদের অ্যাডমিন নিজে যোগ করবে।</small><br><br><label>মেসের নাম</label><input id="rm"><label>আপনার নাম</label><input id="rn"><label>ইমেইল</label><input id="re" type="email"><label>পাসওয়ার্ড (৬+ অক্ষর)</label><input id="rp" type="password"><button class="w" data-a="reg">মেস খুলুন</button></div></div>
+
+<div id="app" hidden>
+<header><b id="mess"></b><span><button data-a="mn:-1">‹</button><span id="mlab"></span><button data-a="mn:1">›</button></span></header>
+<main>
+<section id="t-home" class="tab"><div id="sum"></div>
+<div class="card"><h3>মিল এন্ট্রি</h3><label>তারিখ</label><input id="md" type="date"><div class="adm"><label>সদস্য</label><select id="mu"></select></div>
+<div class="mg"><div>সকাল<b id="cb">0</b><button class="o" data-a="mc:b:-1">−</button><button class="o" data-a="mc:b:1">+</button></div><div>দুপুর<b id="cl">0</b><button class="o" data-a="mc:l:-1">−</button><button class="o" data-a="mc:l:1">+</button></div><div>রাত<b id="cd">0</b><button class="o" data-a="mc:d:-1">−</button><button class="o" data-a="mc:d:1">+</button></div></div>
+<small>গেস্ট থাকলে সংখ্যা বাড়িয়ে দিন।</small><br><br><button class="w" data-a="sm">জমা দিন</button></div></section>
+
+<section id="t-ent" class="tab" hidden><div class="card"><h3>বাজার / জমা এন্ট্রি</h3><label>ধরন</label><select id="et"></select><div class="adm"><label>সদস্য</label><select id="eu"></select></div><label>পরিমাণ (৳)</label><input id="ea" type="number"><label>তারিখ</label><input id="ed" type="date"><label>নোট</label><input id="en"><button class="w" data-a="se">জমা দিন</button></div>
+<select id="ef"><option value="all">সব</option><option value="meal">মিল</option><option value="bazar">বাজার</option><option value="deposit">জমা</option></select><div id="elist"></div></section>
+
+<section id="t-bill" class="tab" hidden><div id="bsum"></div><div class="card" style="overflow-x:auto"><table><thead><tr><th>নাম</th><th>মিল</th><th>বিল</th><th>জমা+বাজার</th><th>ব্যালেন্স</th></tr></thead><tbody id="bb"></tbody></table></div><small>শুধু অনুমোদিত এন্ট্রি ধরা হয়েছে। ব্যালেন্স = (জমা + নিজের করা বাজার) − (মিল × রেট)।</small></section>
+
+<section id="t-more" class="tab" hidden><div class="card adm"><h3>নতুন সদস্য যোগ</h3><label>নাম</label><input id="mn"><label>ইমেইল</label><input id="me" type="email"><label>অস্থায়ী পাসওয়ার্ড</label><input id="mp" type="text"><button class="w" data-a="am">যোগ করুন</button></div>
+<div class="card adm"><h3>সদস্য</h3><div id="ml"></div></div>
+<div class="card"><h3>পাসওয়ার্ড বদল</h3><label>বর্তমান পাসওয়ার্ড</label><input id="p0" type="password"><label>নতুন পাসওয়ার্ড</label><input id="p1" type="password"><button class="w" data-a="pw">বদলান</button></div>
+<div class="card adm"><h3>অ্যাকশন লগ</h3><div id="ll"></div></div><button class="d w" data-a="lo">লগআউট</button></section>
+</main>
+<nav><button class="on" data-a="tab:home">🏠<br><small>হোম</small></button><button data-a="tab:ent">🛒<br><small>এন্ট্রি</small></button><button data-a="tab:bill">📊<br><small>হিসাব</small></button><button data-a="tab:more">⚙️<br><small>আরও</small></button></nav></div>
+<div id="cm" class="ov"></div><div id="ts"></div>
+
+<script type="module">
+import{initializeApp,deleteApp}from"https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
+import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,sendPasswordResetEmail,updatePassword,reauthenticateWithCredential,EmailAuthProvider}from"https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js";
+import{getDatabase,ref,set,get,push,update,onValue,query,limitToLast,serverTimestamp}from"https://www.gstatic.com/firebasejs/12.18.0/firebase-database.js";
+const cfg={apiKey:"AIzaSyA2y04rh-Ggj5A4mh0w4NuaodqfsjcIMJc",authDomain:"mess-manager-1927d.firebaseapp.com",databaseURL:"https://mess-manager-1927d-default-rtdb.firebaseio.com",projectId:"mess-manager-1927d",storageBucket:"mess-manager-1927d.firebasestorage.app",messagingSenderId:"735583785101",appId:"1:735583785101:web:ac71adb15799a1120852c4"};
+const app=initializeApp(cfg),auth=getAuth(app),db=getDatabase(app),$=i=>document.getElementById(i);
+let U,MID,ME,ADMIN=false,setup=false,members={},entries={},logs={},offs=[],mc={b:0,l:0,d:0};
+let month=new Date().toISOString().slice(0,7);
+const T={meal:'মিল',bazar:'বাজার',deposit:'জমা'},S={pending:'অপেক্ষমান',approved:'অনুমোদিত',rejected:'বাতিল'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>'৳'+(+n||0).toFixed(2),nm=u=>members[u]?.name||'?',today=()=>new Date().toISOString().slice(0,10);
+const toast=m=>{const t=$('ts');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2600)};
+const sm=e=>`${nm(e.uid)} • ${T[e.type]} • ${e.date} • ${e.type==='meal'?`${e.b}-${e.l}-${e.d}`:fmt(e.amount)}`;
+const L=async(a,d)=>{try{await push(ref(db,`messes/${MID}/log`),{at:serverTimestamp(),by:U.uid,byName:ME.name,action:a,detail:d||''})}catch{}};
+function ask(t,b,ok){return new Promise(r=>{const c=$('cm');c.innerHTML=`<div class="mod"><h3>${esc(t)}</h3><div>${b}</div><label class="chk"><input type="checkbox" id="cck"> আমি নিশ্চিত, এটা করতে চাই</label><div class="btns"><button class="o" id="cno">বাতিল</button><button class="d" id="cyes" disabled>${esc(ok)}</button></div></div>`;c.className='ov on';$('cck').onchange=e=>$('cyes').disabled=!e.target.checked;const f=v=>{c.className='ov';r(v)};$('cno').onclick=()=>f(false);$('cyes').onclick=()=>f(true)})}
+const live=()=>Object.entries(entries).map(([id,e])=>({id,...e})).filter(e=>!e.del&&e.month===month);
+function calc(){const M={};let tb=0,tm=0;const g=u=>M[u]??={m:0,c:0};live().filter(e=>e.status==='approved').forEach(e=>{if(e.type==='bazar'){tb+=e.amount;g(e.uid).c+=e.amount}else if(e.type==='deposit')g(e.uid).c+=e.amount;else{const n=(e.b||0)+(e.l||0)+(e.d||0);tm+=n;g(e.uid).m+=n}});return{tb,tm,rate:tm?tb/tm:0,M}}
+function sel(id){const s=$(id),v=s.value;s.innerHTML=Object.entries(members).filter(([k,m])=>m.active).map(([k,m])=>`<option value="${k}">${esc(m.name)}</option>`).join('');s.value=v||U.uid}
+function render(){if(!U)return;$('mess').textContent=ME.name+(ADMIN?' 👑':'');$('mlab').textContent=month;sel('mu');sel('eu');
+const c=calc(),me=c.M[U.uid]||{m:0,c:0},b=me.c-me.m*c.rate,pend=live().filter(e=>e.status==='pending').length;
+$('sum').innerHTML=`<div class="g3"><div><b>${fmt(c.tb)}</b><small>মোট বাজার</small></div><div><b>${c.tm}</b><small>মোট মিল</small></div><div><b>${fmt(c.rate)}</b><small>প্রতি মিল</small></div></div><div class="card">আমার ব্যালেন্স: <b class="${b>=0?'pl':'mi'}">${fmt(b)}</b></div>${ADMIN&&pend?`<div class="card">⏳ অনুমোদন বাকি: <b>${pend}</b></div>`:''}`;
+const f=$('ef').value,list=live().filter(e=>f==='all'||e.type===f).sort((a,b)=>(b.status==='pending')-(a.status==='pending')||b.date.localeCompare(a.date));
+$('elist').innerHTML=list.length?list.map(e=>{const mine=e.by===U.uid,can=ADMIN||(mine&&e.status==='pending');return`<div class="it"><div><b>${esc(nm(e.uid))}</b> <span class="ch ${e.status}">${S[e.status]}</span><br><small>${T[e.type]} • ${esc(e.date)}${e.note?' • '+esc(e.note):''}${mine?'':' • '+esc(e.byName)}</small></div><div class="r"><b>${e.type==='meal'?`${e.b}-${e.l}-${e.d}`:fmt(e.amount)}</b>${ADMIN&&e.status==='pending'&&!mine?`<button class="g" data-a="ap:${e.id}">✓</button><button class="d" data-a="rj:${e.id}">✕</button>`:''}${can?`<button class="o" data-a="dl:${e.id}">🗑</button>`:''}</div></div>`}).join(''):'<p class="mt">কিছু নেই</p>';
+$('bsum').innerHTML=`<div class="g3"><div><b>${fmt(c.tb)}</b><small>মোট বাজার</small></div><div><b>${c.tm}</b><small>মোট মিল</small></div><div><b>${fmt(c.rate)}</b><small>প্রতি মিল</small></div></div>`;
+$('bb').innerHTML=Object.entries(members).filter(([k,m])=>m.active||c.M[k]).map(([k,m])=>{const x=c.M[k]||{m:0,c:0},bl=x.m*c.rate,bal=x.c-bl;return`<tr><td>${esc(m.name)}</td><td>${x.m}</td><td>${fmt(bl)}</td><td>${fmt(x.c)}</td><td class="${bal>=0?'pl':'mi'}">${fmt(bal)}</td></tr>`}).join('');
+$('ml').innerHTML=Object.entries(members).map(([k,m])=>`<div class="it"><div>${esc(m.name)} ${m.role==='admin'?'👑':''}<br><small>${m.active?'সক্রিয়':'বন্ধ'}</small></div>${m.role==='admin'?'':`<button class="o" data-a="tg:${k}">${m.active?'বন্ধ করুন':'চালু করুন'}</button>`}</div>`).join('');
+$('ll').innerHTML=Object.values(logs).reverse().map(l=>`<div class="it"><div><b>${esc(l.action)}</b> <small>${esc(l.byName)}</small><br><small>${esc(l.detail)}</small></div><small>${l.at?new Date(l.at).toLocaleString():''}</small></div>`).join('')||'<p class="mt">কিছু নেই</p>'}
+async function load(u){U=u;try{const s=await get(ref(db,'users/'+u.uid));if(!s.exists())throw 0;MID=s.val().messId;const m=await get(ref(db,`messes/${MID}/members/${u.uid}`));if(!m.exists()||!m.val().active)throw 0;ME=m.val()}catch{await signOut(auth);return toast('এই অ্যাকাউন্টের অনুমতি নেই বা বন্ধ')}
+ADMIN=ME.role==='admin';$('auth').hidden=true;$('app').hidden=false;document.querySelectorAll('.adm').forEach(e=>e.hidden=!ADMIN);
+$('et').innerHTML='<option value="bazar">বাজার</option>'+(ADMIN?'<option value="deposit">জমা</option>':'');$('md').value=$('ed').value=today();
+const P=`messes/${MID}/`,h=(p,fn)=>offs.push(onValue(p,s=>{fn(s.val()||{});render()},()=>{}));
+h(ref(db,P+'members'),v=>members=v);h(ref(db,P+'entries'),v=>entries=v);if(ADMIN)h(query(ref(db,P+'log'),limitToLast(100)),v=>logs=v);L('লগইন')}
+onAuthStateChanged(auth,u=>{if(setup)return;if(u)load(u);else{offs.forEach(f=>f());offs=[];U=null;members={};entries={};logs={};$('app').hidden=true;$('auth').hidden=false}});
+async function add(o){await set(push(ref(db,`messes/${MID}/entries`)),{...o,status:ADMIN?'approved':'pending',by:U.uid,byName:ME.name,at:serverTimestamp()});await L('এন্ট্রি জমা',sm(o));toast(ADMIN?'✓ যোগ হয়েছে':'✓ জমা হয়েছে, অ্যাডমিন অনুমোদন করবে')}
+const upd=(id,o)=>update(ref(db,`messes/${MID}/entries/${id}`),o);
+const acts={
+at:k=>{$('lf').hidden=k!=='l';$('rf').hidden=k!=='r'},
+tab:k=>{['home','ent','bill','more'].forEach(x=>$('t-'+x).hidden=x!==k);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.a==='tab:'+k))},
+mn:d=>{const[y,m]=month.split('-').map(Number);month=new Date(y,m-1+ +d,1).toISOString().slice(0,7);render()},
+mc:(k,d)=>{mc[k]=Math.max(0,mc[k]+ +d);$('c'+k).textContent=mc[k]},
+login:async()=>{try{await signInWithEmailAndPassword(auth,$('le').value.trim(),$('lp').value)}catch{toast('ইমেইল বা পাসওয়ার্ড ভুল')}},
+fg:async()=>{const e=$('le').value.trim();if(!e)return toast('ইমেইল লিখুন');try{await sendPasswordResetEmail(auth,e);toast('রিসেট লিংক পাঠানো হয়েছে')}catch{toast('ব্যর্থ হয়েছে')}},
+reg:async()=>{const mn=$('rm').value.trim(),n=$('rn').value.trim(),e=$('re').value.trim(),p=$('rp').value;if(!mn||!n||!e||p.length<6)return toast('সব তথ্য দিন (পাসওয়ার্ড ৬+ অক্ষর)');setup=true;try{const c=await createUserWithEmailAndPassword(auth,e,p),id=c.user.uid,mid=push(ref(db,'messes')).key;await set(ref(db,`messes/${mid}/info`),{name:mn,adminUid:id});await set(ref(db,`messes/${mid}/members/${id}`),{name:n,role:'admin',active:true});await set(ref(db,'users/'+id),{messId:mid});setup=false;await load(c.user)}catch(x){setup=false;toast(x.code?.includes('email-already')?'এই ইমেইল আগেই ব্যবহৃত':'ব্যর্থ হয়েছে')}},
+sm:async()=>{const u=ADMIN?$('mu').value:U.uid,d=$('md').value;if(!u||!d)return toast('তারিখ ও সদস্য দিন');if(mc.b+mc.l+mc.d<1)return toast('মিল সংখ্যা দিন');if(Object.values(entries).some(e=>e.type==='meal'&&!e.del&&e.status!=='rejected'&&e.uid===u&&e.date===d))return toast('এই তারিখে এন্ট্রি আছে। আগেরটা ডিলিট করে নতুন দিন');
+if(!await ask('মিল জমা',esc(`${nm(u)} • ${d}`)+`<br>সকাল ${mc.b}, দুপুর ${mc.l}, রাত ${mc.d}`,'জমা দিন'))return;await add({type:'meal',uid:u,date:d,month:d.slice(0,7),b:mc.b,l:mc.l,d:mc.d});mc={b:0,l:0,d:0};['b','l','d'].forEach(k=>$('c'+k).textContent=0)},
+se:async()=>{const t=$('et').value,u=ADMIN?$('eu').value:U.uid,a=Math.round(+$('ea').value*100)/100,d=$('ed').value;if(!u||!d||!(a>0))return toast('পরিমাণ ও তারিখ দিন');if(!await ask(T[t]+' জমা',esc(`${nm(u)} • ${d} • ${fmt(a)}`),'জমা দিন'))return;await add({type:t,uid:u,amount:a,date:d,month:d.slice(0,7),note:$('en').value.trim()});$('ea').value=$('en').value=''},
+ap:async id=>{const e=entries[id];if(!await ask('অনুমোদন',esc(sm(e)),'অনুমোদন করুন'))return;await upd(id,{status:'approved',approvedBy:U.uid,approvedAt:serverTimestamp()});L('অনুমোদন',sm(e))},
+rj:async id=>{const e=entries[id];if(!await ask('বাতিল',esc(sm(e)),'বাতিল করুন'))return;await upd(id,{status:'rejected',approvedBy:U.uid,approvedAt:serverTimestamp()});L('বাতিল',sm(e))},
+dl:async id=>{const e=entries[id];if(!await ask('ডিলিট',esc(sm(e))+'<br><small>লুকিয়ে যাবে, লগে থাকবে।</small>','ডিলিট করুন'))return;await upd(id,{del:true,delBy:U.uid,delAt:serverTimestamp()});L('ডিলিট',sm(e))},
+tg:async id=>{const m=members[id];if(!await ask(m.active?'সদস্য বন্ধ':'সদস্য চালু',esc(m.name)+(m.active?'<br><small>লগইন বন্ধ হবে, ইতিহাস থাকবে।</small>':''),'নিশ্চিত'))return;await update(ref(db,`messes/${MID}/members/${id}`),{active:!m.active});L(m.active?'সদস্য বন্ধ':'সদস্য চালু',m.name)},
+am:async()=>{const n=$('mn').value.trim(),e=$('me').value.trim(),p=$('mp').value;if(!n||!e||p.length<6)return toast('নাম, ইমেইল ও ৬+ অক্ষরের পাসওয়ার্ড দিন');if(!await ask('নতুন সদস্য',esc(n)+'<br>'+esc(e),'যোগ করুন'))return;const a2=initializeApp(cfg,'s'+Date.now());try{const a=getAuth(a2),c=await createUserWithEmailAndPassword(a,e,p);await signOut(a);await set(ref(db,'users/'+c.user.uid),{messId:MID});await set(ref(db,`messes/${MID}/members/${c.user.uid}`),{name:n,role:'member',active:true});L('সদস্য যোগ',n);toast('✓ যোগ হয়েছে');$('mn').value=$('me').value=$('mp').value=''}catch(x){toast(x.code?.includes('email-already')?'এই ইমেইল আগেই ব্যবহৃত':'ব্যর্থ হয়েছে')}finally{deleteApp(a2)}},
+pw:async()=>{const c=$('p0').value,n=$('p1').value;if(n.length<6)return toast('নতুন পাসওয়ার্ড ৬+ অক্ষর');if(!await ask('পাসওয়ার্ড বদল','আপনার পাসওয়ার্ড বদলে যাবে','বদলান'))return;try{await reauthenticateWithCredential(U,EmailAuthProvider.credential(U.email,c));await updatePassword(U,n);L('পাসওয়ার্ড বদল');toast('✓ বদলেছে');$('p0').value=$('p1').value=''}catch{toast('বর্তমান পাসওয়ার্ড ভুল')}},
+lo:async()=>{if(await ask('লগআউট','লগআউট করবেন?','লগআউট'))signOut(auth)}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;e.preventDefault();const[a,...r]=b.dataset.a.split(':');acts[a]?.(...r)});
+$('ef').onchange=render;
+</script></body></html>
