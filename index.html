@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0f1923"><title>মেস ম্যানেজার</title>
+<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0f1923"><title>মেস ম্যানেজার</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#0f1923;--s:#1a2736;--s2:#243447;--ac:#00d4aa;--y:#ffd166;--tx:#e8f0fe;--t2:#8ab;--bd:#2e4159;--r:#ff4d6d}
 *{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
@@ -103,4 +103,4 @@ pw:async()=>{const c=$('p0').value,n=$('p1').value;if(n.length<6)return toast('�
 lo:async()=>{if(await ask('লগআউট','লগআউট করবেন?','লগআউট'))signOut(auth)}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;e.preventDefault();const[a,...r]=b.dataset.a.split(':');acts[a]?.(...r)});
 $('ef').onchange=render;
-</script></body></html>
+</script><script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))</script></body></html>
