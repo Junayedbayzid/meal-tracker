@@ -38,6 +38,7 @@ nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--s);bord
 <section id="t-ent" class="tab" hidden><div class="card"><h3>বাজার / জমা এন্ট্রি</h3><label>ধরন</label><select id="et"></select><div class="adm"><label>সদস্য</label><select id="eu"></select></div><label>পরিমাণ (৳)</label><input id="ea" type="number"><label>তারিখ</label><input id="ed" type="date"><label>নোট</label><input id="en"><button class="w" data-a="se">জমা দিন</button></div>
 <select id="ef"><option value="all">সব</option><option value="meal">মিল</option><option value="bazar">বাজার</option><option value="deposit">জমা</option></select><div id="elist"></div></section>
 
+<section id="t-ap" class="tab" hidden><h3>⏳ অনুমোদনের অপেক্ষায়</h3><div id="alist"></div><h3>সর্বশেষ সিদ্ধান্ত</h3><div id="dlist"></div></section>
 <section id="t-bill" class="tab" hidden><div id="bsum"></div><div class="card" style="overflow-x:auto"><table><thead><tr><th>নাম</th><th>মিল</th><th>বিল</th><th>জমা+বাজার</th><th>ব্যালেন্স</th></tr></thead><tbody id="bb"></tbody></table></div><small>শুধু অনুমোদিত এন্ট্রি ধরা হয়েছে। ব্যালেন্স = (জমা + নিজের করা বাজার) − (মিল × রেট)।</small></section>
 
 <section id="t-more" class="tab" hidden><div class="card adm"><h3>নতুন সদস্য যোগ</h3><label>নাম</label><input id="mn"><label>ইমেইল</label><input id="me" type="email"><label>অস্থায়ী পাসওয়ার্ড</label><input id="mp" type="text"><button class="w" data-a="am">যোগ করুন</button></div>
@@ -45,7 +46,7 @@ nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--s);bord
 <div class="card"><h3>পাসওয়ার্ড বদল</h3><label>বর্তমান পাসওয়ার্ড</label><input id="p0" type="password"><label>নতুন পাসওয়ার্ড</label><input id="p1" type="password"><button class="w" data-a="pw">বদলান</button></div>
 <div class="card adm"><h3>অ্যাকশন লগ</h3><div id="ll"></div></div><button class="d w" data-a="lo">লগআউট</button></section>
 </main>
-<nav><button class="on" data-a="tab:home">🏠<br><small>হোম</small></button><button data-a="tab:ent">🛒<br><small>এন্ট্রি</small></button><button data-a="tab:bill">📊<br><small>হিসাব</small></button><button data-a="tab:more">⚙️<br><small>আরও</small></button></nav></div>
+<nav><button class="on" data-a="tab:home">🏠<br><small>হোম</small></button><button data-a="tab:ent">🛒<br><small>এন্ট্রি</small></button><button class="adm" data-a="tab:ap">✅<br><small id="apl">অনুমোদন</small></button><button data-a="tab:bill">📊<br><small>হিসাব</small></button><button data-a="tab:more">⚙️<br><small>আরও</small></button></nav></div>
 <div id="cm" class="ov"></div><div id="ts"></div>
 
 <script type="module">
@@ -67,14 +68,21 @@ const live=()=>Object.entries(entries).map(([id,e])=>({id,...e})).filter(e=>!e.d
 function calc(){const M={};let tb=0,tm=0;const g=u=>M[u]??={m:0,c:0};live().filter(e=>e.status==='approved').forEach(e=>{if(e.type==='bazar'){tb+=e.amount;g(e.uid).c+=e.amount}else if(e.type==='deposit')g(e.uid).c+=e.amount;else{const n=(e.b||0)+(e.l||0)+(e.d||0);tm+=n;g(e.uid).m+=n}});return{tb,tm,rate:tm?tb/tm:0,M}}
 function sel(id){const s=$(id),v=s.value;s.innerHTML=Object.entries(members).filter(([k,m])=>m.active).map(([k,m])=>`<option value="${k}">${esc(m.name)}</option>`).join('');s.value=v||U.uid}
 function render(){if(!U)return;$('mess').textContent=ME.name+(ADMIN?' 👑':'');$('mlab').textContent=month;sel('mu');sel('eu');
-const c=calc(),me=c.M[U.uid]||{m:0,c:0},b=me.c-me.m*c.rate,pend=live().filter(e=>e.status==='pending').length;
-$('sum').innerHTML=`<div class="g3"><div><b>${fmt(c.tb)}</b><small>মোট বাজার</small></div><div><b>${c.tm}</b><small>মোট মিল</small></div><div><b>${fmt(c.rate)}</b><small>প্রতি মিল</small></div></div><div class="card">আমার ব্যালেন্স: <b class="${b>=0?'pl':'mi'}">${fmt(b)}</b></div>${ADMIN&&pend?`<div class="card">⏳ অনুমোদন বাকি: <b>${pend}</b></div>`:''}`;
+const c=calc(),me=c.M[U.uid]||{m:0,c:0},b=me.c-me.m*c.rate,pend=Object.values(entries).filter(e=>!e.del&&e.status==='pending').length;
+$('sum').innerHTML=`<div class="g3"><div><b>${fmt(c.tb)}</b><small>মোট বাজার</small></div><div><b>${c.tm}</b><small>মোট মিল</small></div><div><b>${fmt(c.rate)}</b><small>প্রতি মিল</small></div></div><div class="card">আমার ব্যালেন্স: <b class="${b>=0?'pl':'mi'}">${fmt(b)}</b></div>${ADMIN&&pend?`<div class="card" data-a="tab:ap" style="cursor:pointer">⏳ অনুমোদন বাকি: <b>${pend}</b> <small>(দেখুন)</small></div>`:''}`;
 const f=$('ef').value,list=live().filter(e=>f==='all'||e.type===f).sort((a,b)=>(b.status==='pending')-(a.status==='pending')||b.date.localeCompare(a.date));
 $('elist').innerHTML=list.length?list.map(e=>{const mine=e.by===U.uid,can=ADMIN||(mine&&e.status==='pending');return`<div class="it"><div><b>${esc(nm(e.uid))}</b> <span class="ch ${e.status}">${S[e.status]}</span><br><small>${T[e.type]} • ${esc(e.date)}${e.note?' • '+esc(e.note):''}${mine?'':' • '+esc(e.byName)}</small></div><div class="r"><b>${e.type==='meal'?`${e.b}-${e.l}-${e.d}`:fmt(e.amount)}</b>${ADMIN&&e.status==='pending'&&!mine?`<button class="g" data-a="ap:${e.id}">✓</button><button class="d" data-a="rj:${e.id}">✕</button>`:''}${can?`<button class="o" data-a="dl:${e.id}">🗑</button>`:''}</div></div>`}).join(''):'<p class="mt">কিছু নেই</p>';
 $('bsum').innerHTML=`<div class="g3"><div><b>${fmt(c.tb)}</b><small>মোট বাজার</small></div><div><b>${c.tm}</b><small>মোট মিল</small></div><div><b>${fmt(c.rate)}</b><small>প্রতি মিল</small></div></div>`;
 $('bb').innerHTML=Object.entries(members).filter(([k,m])=>m.active||c.M[k]).map(([k,m])=>{const x=c.M[k]||{m:0,c:0},bl=x.m*c.rate,bal=x.c-bl;return`<tr><td>${esc(m.name)}</td><td>${x.m}</td><td>${fmt(bl)}</td><td>${fmt(x.c)}</td><td class="${bal>=0?'pl':'mi'}">${fmt(bal)}</td></tr>`}).join('');
 $('ml').innerHTML=Object.entries(members).map(([k,m])=>`<div class="it"><div>${esc(m.name)} ${m.role==='admin'?'👑':''}<br><small>${m.active?'সক্রিয়':'বন্ধ'}</small></div>${m.role==='admin'?'':`<button class="o" data-a="tg:${k}">${m.active?'বন্ধ করুন':'চালু করুন'}</button>`}</div>`).join('');
-$('ll').innerHTML=Object.values(logs).reverse().map(l=>`<div class="it"><div><b>${esc(l.action)}</b> <small>${esc(l.byName)}</small><br><small>${esc(l.detail)}</small></div><small>${l.at?new Date(l.at).toLocaleString():''}</small></div>`).join('')||'<p class="mt">কিছু নেই</p>'}
+$('ll').innerHTML=Object.values(logs).reverse().map(l=>`<div class="it"><div><b>${esc(l.action)}</b> <small>${esc(l.byName)}</small><br><small>${esc(l.detail)}</small></div><small>${l.at?new Date(l.at).toLocaleString():''}</small></div>`).join('')||'<p class="mt">কিছু নেই</p>'';
+const all=Object.entries(entries).map(([id,e])=>({id,...e})).filter(e=>!e.del);
+const row=(e,btn)=>`<div class="it"><div><b>${esc(nm(e.uid))}</b> <span class="ch ${e.status}">${S[e.status]}</span><br><small>${T[e.type]} • ${esc(e.date)}${e.note?' • '+esc(e.note):''} • জমা দিয়েছে: ${esc(e.byName)}${e.approvedBy?' • সিদ্ধান্ত: '+esc(nm(e.approvedBy)):''}</small></div><div class="r"><b>${e.type==='meal'?`${e.b}-${e.l}-${e.d}`:fmt(e.amount)}</b>${btn}</div></div>`;
+const pd=all.filter(e=>e.status==='pending').sort((a,b)=>a.date.localeCompare(b.date));
+$('apl').textContent='অনুমোদন'+(pd.length?` (${pd.length})`:'');
+$('alist').innerHTML=pd.length?pd.map(e=>row(e,e.by!==U.uid?`<button class="g" data-a="ap:${e.id}">✓</button><button class="d" data-a="rj:${e.id}">✕</button>`:'')).join(''):'<p class="mt">কিছু বাকি নেই ✅</p>';
+$('dlist').innerHTML=all.filter(e=>e.status!=='pending').sort((a,b)=>(b.approvedAt||b.at||0)-(a.approvedAt||a.at||0)).slice(0,20).map(e=>row(e,'')).join('')||'<p class="mt">কিছু নেই</p>'
+}
 async function load(u){U=u;try{const s=await get(ref(db,'users/'+u.uid));if(!s.exists())throw 0;MID=s.val().messId;const m=await get(ref(db,`messes/${MID}/members/${u.uid}`));if(!m.exists()||!m.val().active)throw 0;ME=m.val()}catch{await signOut(auth);return toast('এই অ্যাকাউন্টের অনুমতি নেই বা বন্ধ')}
 ADMIN=ME.role==='admin';$('auth').hidden=true;$('app').hidden=false;document.querySelectorAll('.adm').forEach(e=>e.hidden=!ADMIN);
 $('et').innerHTML='<option value="bazar">বাজার</option>'+(ADMIN?'<option value="deposit">জমা</option>':'');$('md').value=$('ed').value=today();
@@ -85,7 +93,7 @@ async function add(o){await set(push(ref(db,`messes/${MID}/entries`)),{...o,stat
 const upd=(id,o)=>update(ref(db,`messes/${MID}/entries/${id}`),o);
 const acts={
 at:k=>{$('lf').hidden=k!=='l';$('rf').hidden=k!=='r'},
-tab:k=>{['home','ent','bill','more'].forEach(x=>$('t-'+x).hidden=x!==k);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.a==='tab:'+k))},
+tab:k=>{['home','ent','ap','bill','more'].forEach(x=>$('t-'+x).hidden=x!==k);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.a==='tab:'+k))},
 mn:d=>{const[y,m]=month.split('-').map(Number);month=new Date(y,m-1+ +d,1).toISOString().slice(0,7);render()},
 mc:(k,d)=>{mc[k]=Math.max(0,mc[k]+ +d);$('c'+k).textContent=mc[k]},
 login:async()=>{try{await signInWithEmailAndPassword(auth,$('le').value.trim(),$('lp').value)}catch{toast('ইমেইল বা পাসওয়ার্ড ভুল')}},
